@@ -1,7 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include "htb.h"
 
+UI coliz = 0;
 UI htb_hash(char *s){//jenkins
     UI h = 0;
     while(*s){
@@ -43,7 +45,7 @@ void htb_init(listnode **htb){
         htb[i]= NULL;
     }
 }
-void htb_add(listnode **htb, char *key, int value){
+void htb_add(listnode **htb, char *key, int value){ //use jenkins
     listnode *node;
     int index = htb_hash(key);
     listnode *cur = htb[index];
@@ -54,6 +56,9 @@ void htb_add(listnode **htb, char *key, int value){
         }
         cur=cur->next;
     } 
+    if(htb[index] != NULL){
+        coliz++;
+    }
     node = malloc(sizeof(*node));
     if(node != NULL){
         node->key = key;
@@ -62,13 +67,47 @@ void htb_add(listnode **htb, char *key, int value){
         htb[index] = node;
     }
 }
-listnode* htb_lookup(listnode** htb, char *key){
+void htb_add_kr(listnode **htb, char *key, int value){ //use jenkins
+    listnode *node;
+    int index = KRh(key);
+    listnode *cur = htb[index];
+    while(cur != NULL){
+        if(strcmp(cur->key, key)==0){
+           cur->value = value;
+           return;
+        }
+        cur=cur->next;
+    } 
+    if(htb[index] != NULL){
+        coliz++;
+    }
+    node = malloc(sizeof(*node));
+    if(node != NULL){
+        node->key = key;
+        node->value = value;
+        node->next = htb[index];
+        htb[index] = node;
+    }
+}
+listnode* htb_lookup(listnode** htb, char *key){ //use jenkins
     listnode* node;
     int index = htb_hash(key);
     for(node=htb[index]; node!=NULL; node = node->next){
         //printf("Key: %s\n", node->key);
-        if(0==strcmp(node->key, key))
+        if(0==strcmp(node->key, key)){
             return node;
+        }
+    }
+    return NULL;
+}
+listnode* htb_lookup_kr(listnode** htb, char *key){ //use jenkins
+    listnode* node;
+    int index = KRh(key);
+    for(node=htb[index]; node!=NULL; node = node->next){
+        //printf("Key: %s\n", node->key);
+        if(0==strcmp(node->key, key)){
+            return node;
+        }
     }
     return NULL;
 }
