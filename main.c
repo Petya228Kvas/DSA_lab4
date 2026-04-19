@@ -14,6 +14,7 @@ void exp1();
 void exp_5();
 void exp_6_1();
 void exp_6_2();
+void demo();
 
 int main(){
 
@@ -22,10 +23,75 @@ int main(){
     
 //    exp1();
 //    exp_5();
-    exp_6_1();
-    exp_6_2();
+//    exp_6_1();
+//    exp_6_2();
+    demo();
     htb_clear(htb);
     return EXIT_SUCCESS;
+}
+
+void demo(){
+       printf("=== Демонстрация работоспособности BST и Hash Table ===\n\n");
+
+    // 1. Инициализация
+    htb_init(htb);
+    // ⚠️ Важно: ваша реализация bst_remove вызывает free(tree->key), 
+    // поэтому ключи ДОЛЖНЫ быть выделены в динамической памяти.
+    char* root_key = malloc(strlen("root") + 1);
+    strcpy(root_key, "root");
+    bst *tree = bst_create(root_key, 0);
+    if (!tree) { fprintf(stderr, "Ошибка выделения памяти для корня BST\n"); return; }
+
+    const char *keys[] = {"alpha", "bravo", "charlie", "delta", "echo"};
+    int vals[] = {10, 20, 30, 40, 50};
+    int n = sizeof(keys) / sizeof(keys[0]);
+
+    // 2. Вставка элементов
+    printf("[1] Вставка элементов в обе структуры:\n");
+    for (int i = 0; i < n; i++) {
+        char *k = malloc(strlen(keys[i]) + 1);
+        strcpy(k, keys[i]);
+        bst_add(tree, k, vals[i]);
+        htb_add(htb, k, vals[i]);
+        printf("   Добавлено: '%s' -> %d\n", keys[i], vals[i]);
+    }
+
+    // 3. Поиск существующего ключа
+    printf("\n[2] Поиск существующего ключа 'charlie':\n");
+    bst *b_res = bst_lookup(tree, "charlie");
+    listnode *h_res = htb_lookup(htb, "charlie");
+    printf("   BST: %s (значение: %d)\n", b_res ? "✅ Найдено" : "❌ Ошибка", b_res ? b_res->value : -1);
+    printf("   HTB: %s (значение: %d)\n", h_res ? "✅ Найдено" : "❌ Ошибка", h_res ? h_res->value : -1);
+
+    // 4. Поиск отсутствующего ключа
+    printf("\n[3] Поиск отсутствующего ключа 'zulu':\n");
+    printf("   BST: %s\n", bst_lookup(tree, "zulu") ? "❌ Ошибка (ложное срабатывание)" : "✅ Корректно (не найден)");
+    printf("   HTB: %s\n", htb_lookup(htb, "zulu") ? "❌ Ошибка (ложное срабатывание)" : "✅ Корректно (не найден)");
+
+    // 5. Обновление значения (вставка дубликата)
+    printf("\n[4] Обновление значения 'bravo' на 999:\n");
+    bst_add(tree, "bravo", 999);
+    htb_add(htb, "bravo", 999);
+    printf("   Новое значение 'bravo': BST=%d, HTB=%d\n",
+           bst_lookup(tree, "bravo")->value,
+           htb_lookup(htb, "bravo")->value);
+
+    // 6. Удаление элемента
+    printf("\n[5] Удаление ключа 'delta':\n");
+    tree = bst_remove(tree, "delta");
+    htb_delete(htb, "delta");
+    printf("   BST после удаления: %s\n", bst_lookup(tree, "delta") ? "❌ Ошибка" : "✅ Удалено");
+    printf("   HTB после удаления: %s\n", htb_lookup(htb, "delta") ? "❌ Ошибка" : "✅ Удалено");
+
+    // 7. Визуализация структуры дерева
+    printf("\n[6] Текущая структура BST:\n");
+    bst_display(tree);
+
+    // 8. Очистка памяти
+    printf("\n[7] Очистка памяти...\n");
+    bst_dest(&tree);
+    htb_clear(htb);
+    printf("=== Демонстрация завершена успешно ===\n\n");
 }
 
 void exp1(){
